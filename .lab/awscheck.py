@@ -77,11 +77,11 @@ def ing(name):
     if not g:
         return None
     return [r for r in (aws("ec2", "describe-security-group-rules", "--filters", "Name=group-id,Values=" + g["GroupId"]) or {}).get("SecurityGroupRules", []) if not r["IsEgress"]]
-w, a, d = ing("clippy-web"), ing("clippy-app"), ing("clippy-data")
+w, a, d = ing("clippy-web-saravanan"), ing("clippy-app-saravanan"), ing("clippy-data-saravanan")
 check("security groups clippy-web, clippy-app and clippy-data exist", None not in (w, a, d))
 check("clippy-web: 80 and 443 from anywhere, nothing else", w is not None and sorted(r["FromPort"] for r in w) == [80, 443] and all(r.get("CidrIpv4") == "0.0.0.0/0" for r in w))
-check("clippy-app: port 8000 from the clippy-web group only", a is not None and len(a) == 1 and a[0]["FromPort"] == 8000 and a[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-web", {}).get("GroupId"))
-check("clippy-data: port 5432 from the clippy-app group only", d is not None and len(d) == 1 and d[0]["FromPort"] == 5432 and d[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-app", {}).get("GroupId"))
+check("clippy-app: port 8000 from the clippy-web group only", a is not None and len(a) == 1 and a[0]["FromPort"] == 8000 and a[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-web-saravanan", {}).get("GroupId"))
+check("clippy-data: port 5432 from the clippy-app group only", d is not None and len(d) == 1 and d[0]["FromPort"] == 5432 and d[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-app-saravanan", {}).get("GroupId"))
 
 print("== The network ACL on the data subnets (the second lock) ==")
 nacls = (aws("ec2", "describe-network-acls", "--filters", VF) or {}).get("NetworkAcls", [])
